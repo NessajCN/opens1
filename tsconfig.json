@@ -1,7 +1,7 @@
 {
 	"compilerOptions": {
 		"allowSyntheticDefaultImports": true,
-		"moduleResolution": "bundler",
+		"moduleResolution": "node",
 		"module": "commonjs",
 		"target": "es2020",
 		"outDir": "out",
