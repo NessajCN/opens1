@@ -11,9 +11,9 @@ import {
 } from "vscode";
 import { Credential, S1URL } from "../types/S1types";
 import * as cheerio from "cheerio";
-import got from "got";
 import { CookieJar } from "tough-cookie";
 import { checkAuth } from "../libs/auth";
+import { fetchText } from "../libs/fetcher";
 
 export class ForumTitleProvider
   implements
@@ -103,7 +103,7 @@ export class ForumTitleProvider
       ? `${S1URL.host}/${element.path}`
       : `${S1URL.host}/archiver/${element.path}?page=${element.page}`;
 
-    const forumDoc = await got(fetchURL, { cookieJar: this.cookieJar }).text();
+    const forumDoc = await fetchText(fetchURL, { cookieJar: this.cookieJar });
 
     const $: cheerio.CheerioAPI = cheerio.load(forumDoc);
 
@@ -166,12 +166,12 @@ export class ForumTitleProvider
   }
 
   private async getFidAndReplies(tid: number) {
-    const doc = await got(
+    const doc = await fetchText(
       `${S1URL.host}/forum.php?mod=redirect&tid=${tid}&goto=lastpost`,
       {
         cookieJar: this.cookieJar,
       }
-    ).text();
+    );
     const $ = cheerio.load(doc);
     const post = { fid: 0, replies: 0 };
     $("#postlist")

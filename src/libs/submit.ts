@@ -1,8 +1,8 @@
 import { CookieJar } from "tough-cookie";
 import * as cheerio from "cheerio";
-import got from "got";
 import { S1URL, NewPostForm, ReplyForm, Newpost } from "../types/S1types";
 import { getFormHash } from "./auth";
+import { fetchText } from "./fetcher";
 import { workspace } from "vscode";
 import { FavoriteThreadTitle, ThreadTitle } from "../threads/ForumTitle";
 
@@ -47,12 +47,12 @@ export const submitNewPost = async (
     cookietime: 2592000,
   };
   const newPostURL = `${S1URL.host}/forum.php?mod=post&action=newthread&fid=${fid}&extra=&topicsubmit=yes`;
-  const response = await got(newPostURL, {
+  const response = await fetchText(newPostURL, {
     cookieJar: cookieJar,
     method: "POST",
     form: newPostForm,
     headers: { Referer: `${S1URL.host}/forum.php}` },
-  }).text();
+  });
   return response;
 };
 
@@ -63,10 +63,10 @@ export const submitQuotedReply = async (
   replytext: string,
   cookieJar: CookieJar,
 ) => {
-  const doc = await got(
+  const doc = await fetchText(
     `${S1URL.host}${S1URL.replyPath}&fid=${fid}&extra=&tid=${tid}&repquote=${pid}`,
     { cookieJar, headers: { Referer: `${S1URL.host}/forum.php}` } },
-  ).text();
+  );
   const $ = cheerio.load(doc);
   const replyForm: ReplyForm = {
     formhash: "",
@@ -120,12 +120,12 @@ export const submitQuotedReply = async (
       : null;
 
   const replyURL = `${S1URL.host}/forum.php?mod=post&action=reply&fid=${fid}&tid=${tid}&extra=&replysubmit=yes`;
-  const response = await got(replyURL, {
+  const response = await fetchText(replyURL, {
     cookieJar: cookieJar,
     method: "POST",
     form: replyForm,
     headers: { Referer: `${S1URL.host}/forum.php}` },
-  }).text();
+  });
   return quotedAuthor;
 };
 
@@ -153,12 +153,12 @@ export const submitReply = async (
     cookietime: 2592000,
   };
   const replyURL = `${S1URL.host}/forum.php?mod=post&action=reply&fid=${fid}&tid=${tid}&extra=&replysubmit=yes`;
-  const response = await got(replyURL, {
+  const response = await fetchText(replyURL, {
     cookieJar: cookieJar,
     method: "POST",
     form: replyForm,
     headers: { Referer: `${S1URL.host}/forum.php}` },
-  }).text();
+  });
   return response;
 };
 
@@ -167,7 +167,7 @@ export const favorite = async (thread: ThreadTitle, cookieJar: CookieJar) => {
     `/thread-${thread.tid}-1-1.html`,
     cookieJar,
   );
-  await got(
+  await fetchText(
     `${S1URL.host}${S1URL.favoritePath}&id=${thread.tid}&formhash=${formhash}`,
     {
       cookieJar,
@@ -183,7 +183,7 @@ export const unfavorite = async (
     S1URL.favReferer,
     cookieJar,
   );
-  await got(
+  await fetchText(
     `${S1URL.host}${S1URL.favoritePath}&op=delete&favid=${thread.favid}`,
     {
       method: "POST",

@@ -25,6 +25,7 @@ import {
   unfavorite,
 } from "./submit";
 import { replyPrompt, newpostPrompt } from "./prompt";
+import { log, showLog } from "./log";
 
 import ThreadProvider from "../threads/ThreadProvider";
 import { Socket } from "socket.io-client";
@@ -108,6 +109,10 @@ const registerForum = (
     commands.registerCommand("opens1.configure", () => {
       commands.executeCommand("workbench.action.openSettings", `OpenS1`);
     })
+  );
+
+  subscriptions.push(
+    commands.registerCommand("opens1.showlog", () => showLog(false))
   );
 
   subscriptions.push(
@@ -262,15 +267,29 @@ const registerForum = (
   subscriptions.push(
     commands.registerCommand("opens1.signin", async () => {
       const logininfo = await loginPrompt();
-      const authenticated = await login(secrets,logininfo, cookieJar, socket);
-      if (authenticated) {
-        forumProvider.credential = logininfo;
-        window.showInformationMessage(
-          `Successfully signed in as ${logininfo.username}!`
-        );
-      } else {
+      if (logininfo === GUEST) {
+        return;
+      }
+      try {
+        const authenticated = await login(secrets, logininfo, cookieJar, socket);
+        if (authenticated) {
+          forumProvider.credential = logininfo;
+          window.showInformationMessage(
+            `Successfully signed in as ${logininfo.username}!`
+          );
+        } else {
+          forumProvider.credential = GUEST;
+          log("登录失败：未找到认证 cookie，可能是账号密码错误。");
+          window.showErrorMessage(
+            "登录失败：账号密码错误，或登录 cookie 未被识别。详细日志见输出面板 OpenS1。"
+          );
+        }
+      } catch (error) {
         forumProvider.credential = GUEST;
-        window.showErrorMessage("Authentication failed.");
+        log(`登录异常: ${(error as Error).message}`);
+        window.showErrorMessage(
+          "登录失败：人机验证未通过或超时。请在打开的浏览器窗口完成滑块后重试。"
+        );
       }
       forumProvider.refresh();
     })
