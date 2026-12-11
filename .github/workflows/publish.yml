@@ -1,3 +1,6 @@
+name: OpenS1 publish
+run-name: ${{ github.actor }} is packaging and publishing a new version of opens1.
+on: [push]
 jobs:
   publish:
     runs-on: ubuntu-latest
