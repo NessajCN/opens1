@@ -5,9 +5,9 @@ import {
   ProviderResult,
 } from "vscode";
 import * as cheerio from "cheerio";
-import got from "got";
 import { CookieJar } from "tough-cookie";
 import { Post, PostContent, S1URL } from "../types/S1types";
+import { fetchText } from "../libs/fetcher";
 
 export default class ThreadProvider implements TextDocumentContentProvider {
   constructor(private cookieJar: CookieJar) {}
@@ -77,9 +77,9 @@ export default class ThreadProvider implements TextDocumentContentProvider {
   }
 
   private async getPosts(tid: string, page: string): Promise<Post> {
-    const doc = await got(`${S1URL.host}/thread-${tid}-${page}-1.html`, {
+    const doc = await fetchText(`${S1URL.host}/thread-${tid}-${page}-1.html`, {
       cookieJar: this.cookieJar,
-    }).text();
+    });
     const $ = cheerio.load(doc);
     const contents: PostContent[] = $("#postlist")
       .children("div")

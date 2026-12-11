@@ -52,6 +52,21 @@
           "type": "array",
           "default": [],
           "description": "Add characters that are mistakenly replaced here. DON'T ADD REAL SENSITIVE CHARACTERS."
+        },
+        "opens1.browser": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "edge",
+            "chrome"
+          ],
+          "enumDescriptions": [
+            "优先使用 Google Chrome（Edge 的跟踪防护会拦截验证码脚本），找不到时回退到 Edge。",
+            "使用 Microsoft Edge。注意：Edge 的跟踪防护可能导致滑块验证失败。",
+            "使用 Google Chrome。"
+          ],
+          "description": "进行人工滑块验证时打开哪个浏览器。"
         }
       }
     },
@@ -67,6 +82,12 @@
         "title": "Refresh New Threads",
         "category": "S1",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "opens1.showlog",
+        "title": "Show OpenS1 logs",
+        "category": "S1",
+        "icon": "$(output)"
       },
       {
         "command": "opens1.fetchallusers",
@@ -195,6 +216,11 @@
           "command": "opens1.signout",
           "when": "view == stage1st && opens1.authenticated == true",
           "group": "navigation@3"
+        },
+        {
+          "command": "opens1.showlog",
+          "when": "view == stage1st",
+          "group": "navigation@9"
         }
       ],
       "view/item/context": [
@@ -285,15 +311,16 @@
     "@typescript-eslint/parser": "^5.37.0",
     "@vscode/test-electron": "^2.1.5",
     "eslint": "^8.23.1",
-    "glob": "^13.0.6",
-    "mocha": "^11.8.0",
-    "typescript": "^7.0.2"
+    "glob": "^8.0.3",
+    "mocha": "^10.0.0",
+    "typescript": "^5.8.3"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
-    "got": "^15.1.0",
+    "got": "^11.8.5",
     "install": "^0.13.0",
+    "playwright-core": "^1.49.0",
     "socket.io-client": "^4.8.3",
-    "tough-cookie": "^6.0.2"
+    "tough-cookie": "^4.1.2"
   }
 }

@@ -1,4 +1,3 @@
-import got from "got";
 import * as cheerio from "cheerio";
 
 import { CookieJar } from "tough-cookie";
@@ -12,6 +11,7 @@ import {
   MarkdownString,
 } from "vscode";
 import { Member, S1URL } from "../types/S1types";
+import { fetchText } from "../libs/fetcher";
 
 export class MemberInfoProvider implements HoverProvider {
   constructor(private cookieJar: CookieJar) {}
@@ -58,7 +58,7 @@ export class MemberInfo implements Member {
   constructor(public username: string, private cookieJar: CookieJar) {}
 
   public async getMemberInfo() {
-    const doc: string = await got(
+    const doc: string = await fetchText(
       `${S1URL.host}/space-username-${this.username}.html`,
       {
         cookieJar: this.cookieJar,
@@ -67,7 +67,7 @@ export class MemberInfo implements Member {
           Referer: `${S1URL.host}/forum.php`,
         },
       }
-    ).text();
+    );
     const $ = cheerio.load(doc);
     const uidnumber = Number($("#uhd .xg1").text().split("?")[1]);
     if (!uidnumber || Number.isNaN(uidnumber)) {

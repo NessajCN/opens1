@@ -6,10 +6,11 @@ import {
   FormHash,
   LoginForm,
 } from "../types/S1types";
-import got from "got";
 import { CookieJar, Cookie } from "tough-cookie";
 import { Socket } from "socket.io-client";
 import { ForumTitleProvider } from "../threads/ForumTitle";
+import { fetchText } from "./fetcher";
+import { log } from "./log";
 
 export const checkCredential = async (secrets: SecretStorage) => {
   const username = await secrets.get("username");
@@ -49,11 +50,16 @@ export const loginPrompt = async () => {
   return credential;
 };
 
+let lastAuthLog = 0;
+
 export const checkAuth = async (cookieJar: CookieJar) => {
   const cookies: Cookie[] = await cookieJar.getCookies(S1URL.host);
-  const check: boolean = cookies
-    .map((cookie: Cookie) => cookie.key)
-    .some((e) => /^B7Y9_.*_auth$/.test(e));
+  const keys: string[] = cookies.map((cookie: Cookie) => cookie.key);
+  const check: boolean = keys.some((e) => /^[A-Za-z0-9]{4}_.+_auth$/.test(e));
+  if (!check && Date.now() - lastAuthLog > 120000) {
+    lastAuthLog = Date.now();
+    log(`未找到认证 cookie（当前 cookie: ${keys.join(", ") || "空"}）。`);
+  }
   commands.executeCommand("setContext", "opens1.authenticated", check);
   return check;
 };
@@ -62,7 +68,7 @@ export const getFormHash = async (
   path: string,
   cookieJar: CookieJar,
 ): Promise<FormHash> => {
-  const result = await got(`${S1URL.host}${path}`, { cookieJar }).text();
+  const result = await fetchText(`${S1URL.host}${path}`, { cookieJar });
   const relogin: RegExp = /<div id="main_messaqge_(.+?)">/;
   const reform: RegExp =
     /<input type="hidden" name="formhash" value="(.+?)" \/>/;
@@ -92,7 +98,7 @@ export const logout = async (
     cookieJar,
   );
   const logoutURL: string = `${S1URL.host}${S1URL.logoutPath}&formhash=${formhash}`;
-  await got(logoutURL, { cookieJar }).text();
+  await fetchText(logoutURL, { cookieJar });
   await clearStoredCredentials(secrets);
   socket.emit("signout");
 };
@@ -122,7 +128,7 @@ export const login = async (
     answer: "",
     cookietime: 2592000,
   };
-  await got(loginURL, {
+  await fetchText(loginURL, {
     cookieJar: cookieJar,
     method: "POST",
     form: loginform,
