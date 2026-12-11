@@ -2,6 +2,10 @@
 
 All notable changes to the "opens1" extension will be documented in this file.
 
+## 0.7.0 - 2026-12-11
+
+- Add Aliyun slider challenge login support
+
 ## 0.6.4 - 2026-8-22
 
 - Fix a bug caused by Discuz which denies new posts or replies without the headers without Referer.

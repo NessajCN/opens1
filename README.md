@@ -24,10 +24,9 @@ To be tested.
 
 The extension is in early Alpha version.
 
-## 0.6.4 - 2026-8-22
+## 0.7.0 - 2026-12-11
 
-- Fix a bug caused by Discuz which denies new posts or replies without the headers without Referer.
-- Bump dependencies.
+- Add Aliyun slider challenge login support
 
 ## Features incoming
 
